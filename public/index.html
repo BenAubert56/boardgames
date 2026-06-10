@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flip 7 — en ligne</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Décor animé en fond -->
+    <div class="bg-orbs"><span></span><span></span><span></span></div>
+
+    <!-- ───────── Écran d'accueil ───────── -->
+    <section id="home" class="screen active">
+      <div class="home-card">
+        <h1 class="logo">FLIP <span>7</span></h1>
+        <p class="tagline">Tente ta chance… ne pioche jamais deux fois le même !</p>
+
+        <label class="field">
+          <span>Ton pseudo</span>
+          <input id="name" maxlength="16" placeholder="Ex : Benja" />
+        </label>
+
+        <div class="field">
+          <span>Quel jeu ?</span>
+          <div id="gamePick" class="mode-pick two">
+            <button type="button" class="mode-opt active" data-game="flip7">
+              <strong>Flip 7</strong><em>Push-your-luck, atteins 200</em>
+            </button>
+            <button type="button" class="mode-opt" data-game="sixnimmt">
+              <strong>6 qui prend !</strong><em>Évite les têtes de bœuf</em>
+            </button>
+          </div>
+        </div>
+
+        <div id="flip7Opts">
+          <div class="field">
+            <span>Mode de jeu</span>
+            <div id="modePick" class="mode-pick">
+              <button type="button" class="mode-opt active" data-mode="normal">
+                <strong>Normal</strong><em>Le Flip 7 classique</em>
+              </button>
+              <button type="button" class="mode-opt" data-mode="vengeance">
+                <strong>Vengeance</strong><em>Malus, vol, sabotage…</em>
+              </button>
+              <button type="button" class="mode-opt" data-mode="mix">
+                <strong>Mix</strong><em>Les deux paquets mélangés</em>
+              </button>
+            </div>
+          </div>
+
+          <label id="sansPitieRow" class="check-row" hidden>
+            <input type="checkbox" id="sansPitie" />
+            <span>Mode Sans Pitié <em>(scores négatifs, malus partout)</em></span>
+          </label>
+        </div>
+
+        <p id="sixInfo" class="field-note" hidden>
+          2 à 10 joueurs · 4 rangées · le plus <strong>petit</strong> score gagne (fin à 66 têtes).
+        </p>
+
+        <button id="btnCreate" class="btn primary">Créer une partie</button>
+
+        <div class="divider"><span>ou</span></div>
+
+        <div class="join-row">
+          <input id="joinCode" maxlength="4" placeholder="CODE" class="code-input" />
+          <button id="btnJoin" class="btn">Rejoindre</button>
+        </div>
+        <p id="homeError" class="error"></p>
+      </div>
+    </section>
+
+    <!-- ───────── Table de jeu ───────── -->
+    <section id="game" class="screen">
+      <header class="topbar">
+        <div class="room">
+          Salon <strong id="roomCode">----</strong>
+          <button id="btnCopy" class="mini">copier le lien</button>
+        </div>
+        <div class="goal">
+          <span id="modeLabel" class="mode-label"></span>
+          <span id="roundLabel" class="round-label"></span>
+          Objectif : <strong id="targetScore">200</strong> pts
+        </div>
+      </header>
+
+      <!-- Adversaires : en haut, défilent normalement -->
+      <div id="players" class="players"></div>
+
+      <aside class="log">
+        <h3>Journal</h3>
+        <ul id="logList"></ul>
+      </aside>
+
+      <!-- Zone d'action, collée en bas : pioche + défausse + ta main ensemble,
+           pour qu'on clique la pioche juste au-dessus de ses cartes. -->
+      <div id="bottomZone" class="bottom-zone">
+        <div id="banner" class="banner"></div>
+        <div class="table-center">
+          <div class="piles">
+            <div class="pile deck" id="deckPile" title="Clique pour piocher">
+              <div class="card-back"></div>
+              <div class="card-back"></div>
+              <div class="card-back"></div>
+              <small>pioche</small>
+              <span class="deck-hint">Clique pour piocher</span>
+            </div>
+            <div class="pile discard" id="discardPile"><small>défausse</small></div>
+            <button id="btnStay" class="stay-btn" hidden>✋<span>S'arrêter</span></button>
+          </div>
+        </div>
+        <div id="controls" class="controls"></div>
+        <div id="youArea" class="you-area"></div>
+      </div>
+    </section>
+
+    <!-- ───────── Table de jeu : 6 qui prend ! ───────── -->
+    <section id="sixnimmt" class="screen">
+      <header class="topbar">
+        <div class="room">
+          Salon <strong id="sixRoomCode">----</strong>
+          <button id="sixBtnCopy" class="mini">copier le lien</button>
+        </div>
+        <div class="goal">
+          <span class="mode-label">6 qui prend !</span>
+          <span id="sixRoundLabel" class="round-label"></span>
+          Le plus petit score gagne · fin à <strong id="sixEndScore">66</strong> 🐮
+        </div>
+      </header>
+
+      <!-- Joueurs / scores -->
+      <div id="sixPlayers" class="six-players"></div>
+
+      <aside class="log">
+        <h3>Journal</h3>
+        <ul id="sixLogList"></ul>
+      </aside>
+
+      <!-- Les 4 rangées -->
+      <div id="sixRows" class="six-rows"></div>
+
+      <div id="sixBanner" class="banner"></div>
+      <div id="sixControls" class="controls"></div>
+
+      <!-- Ta main -->
+      <div id="sixHand" class="six-hand"></div>
+    </section>
+
+    <!-- ───────── Modale de ciblage (cartes action) ───────── -->
+    <div id="modal" class="modal-overlay">
+      <div class="modal">
+        <h2 id="modalTitle">Choisis une cible</h2>
+        <div id="modalTargets" class="targets"></div>
+      </div>
+    </div>
+
+    <!-- Couche d'effets : cartes volantes, explosions de doublon… -->
+    <div id="fx" class="fx-layer"></div>
+
+    <!-- ───────── Animation FLIP 7 : le bonhomme « six seven » ───────── -->
+    <div id="flip7" class="flip7-overlay">
+      <div class="ss-rays"></div>
+      <div class="confetti" id="confetti"></div>
+      <div class="six-seven-stage">
+        <div class="six-seven-guy">
+          <!-- Personnage cartoon : tête à lunettes, t-shirt floqué 7,
+               bras qui « pèsent » 6 / 7, baskets. -->
+          <svg viewBox="0 0 260 300" width="250" height="290">
+            <defs>
+              <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffe0bd" />
+                <stop offset="1" stop-color="#f4b87f" />
+              </linearGradient>
+              <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ff5d7e" />
+                <stop offset="1" stop-color="#d11d54" />
+              </linearGradient>
+            </defs>
+
+            <!-- jambes + baskets -->
+            <rect x="106" y="224" width="18" height="50" rx="9" class="ss-pants" />
+            <rect x="136" y="224" width="18" height="50" rx="9" class="ss-pants" />
+            <path d="M100 272 h26 a6 6 0 0 1 6 6 v4 h-38 v-4 a6 6 0 0 1 6-6 z" class="ss-shoe" />
+            <path d="M134 272 h26 a6 6 0 0 1 6 6 v4 h-38 v-4 a6 6 0 0 1 6-6 z" class="ss-shoe" />
+
+            <!-- torse (t-shirt) -->
+            <rect x="94" y="132" width="72" height="100" rx="28" class="ss-shirt" />
+            <!-- col -->
+            <path d="M116 134 q14 16 28 0" fill="none" stroke="#ffffff" stroke-width="4" opacity=".5" />
+            <!-- flocage 7 -->
+            <circle cx="130" cy="180" r="22" class="ss-badge" />
+            <text x="130" y="190" text-anchor="middle" class="ss-badge-txt">7</text>
+
+            <!-- bras gauche (épaule 100,151) : manche ancrée dans le torse -->
+            <g class="ss-arm-left">
+              <rect x="80" y="143" width="28" height="18" rx="9" class="ss-arm" />
+              <rect x="56" y="144" width="28" height="15" rx="7" class="ss-fore" />
+              <g>
+                <circle cx="50" cy="151" r="13" class="ss-hand" />
+                <rect x="42" y="135" width="6" height="14" rx="3" class="ss-hand" />
+                <rect x="49" y="133" width="6" height="16" rx="3" class="ss-hand" />
+                <rect x="56" y="135" width="6" height="14" rx="3" class="ss-hand" />
+              </g>
+            </g>
+            <!-- bras droit (épaule 160,151) -->
+            <g class="ss-arm-right">
+              <rect x="152" y="143" width="28" height="18" rx="9" class="ss-arm" />
+              <rect x="176" y="144" width="28" height="15" rx="7" class="ss-fore" />
+              <g>
+                <circle cx="210" cy="151" r="13" class="ss-hand" />
+                <rect x="198" y="135" width="6" height="14" rx="3" class="ss-hand" />
+                <rect x="205" y="133" width="6" height="16" rx="3" class="ss-hand" />
+                <rect x="212" y="135" width="6" height="14" rx="3" class="ss-hand" />
+              </g>
+            </g>
+
+            <!-- cou -->
+            <rect x="120" y="118" width="20" height="22" rx="8" class="ss-fore" />
+            <!-- tête -->
+            <circle cx="130" cy="84" r="46" class="ss-head" />
+            <!-- cheveux -->
+            <path d="M86 78 a44 44 0 0 1 88 0 q-10 -22 -44 -22 t-44 22 z" class="ss-hair" />
+            <!-- joues -->
+            <circle cx="102" cy="98" r="8" class="ss-cheek" />
+            <circle cx="158" cy="98" r="8" class="ss-cheek" />
+            <!-- lunettes de soleil -->
+            <rect x="92" y="72" width="76" height="7" rx="3" fill="#1b1b2f" />
+            <rect x="95" y="73" width="31" height="24" rx="9" fill="#1b1b2f" />
+            <rect x="134" y="73" width="31" height="24" rx="9" fill="#1b1b2f" />
+            <rect x="100" y="78" width="15" height="7" rx="3" fill="#4cc9f0" opacity=".75" />
+            <rect x="139" y="78" width="15" height="7" rx="3" fill="#4cc9f0" opacity=".75" />
+            <!-- grand sourire -->
+            <path d="M110 106 Q130 128 150 106" stroke="#1b1b2f" stroke-width="6" fill="none" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="ss-text"><span class="six">6</span><span class="seven">7</span></div>
+        <div class="ss-caption">FLIP&nbsp;7 !</div>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
